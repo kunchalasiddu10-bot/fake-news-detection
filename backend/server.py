@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from backend.classifier import TFIDFVectorizer, NaiveBayesClassifier
 from backend.heuristics import analyze_heuristics
 from backend.credibility import CredibilityEngine
+from backend.live_search import search_live_news
 
 # Define project directories
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -185,6 +186,9 @@ class VeritasHTTPServerHandler(BaseHTTPRequestHandler):
                 
                 # Claim similarity matching (using a threshold of 0.2)
                 matches = credibility_engine.find_fact_check_matches(text, threshold=0.2)
+
+                # Live news search — fetch real-world articles matching the claim
+                live_results = search_live_news(text[:150], max_results=5)
                 
                 # Calculate final weighted credibility score [0, 100]
                 if classification == "REAL":
@@ -233,6 +237,8 @@ class VeritasHTTPServerHandler(BaseHTTPRequestHandler):
                     f"[{timestamp()}] Raw classification result: {classification} (confidence: {confidence:.2%})",
                     f"[{timestamp()}] Step 5: Querying fact-checked claims similarity index (cosine similarity threshold = 0.2)...",
                     f"[{timestamp()}] Found {len(matches)} matching fact checks in database.",
+                    f"[{timestamp()}] Step 5b: Querying live news feed for real-world context...",
+                    f"[{timestamp()}] Found {len(live_results)} live news articles matching query.",
                     f"[{timestamp()}] Step 6: Consolidating signals and calculating final credibility score...",
                     f"[{timestamp()}] Verification Complete! Final credibility score: {credibility_score}%"
                 ]
@@ -254,6 +260,7 @@ class VeritasHTTPServerHandler(BaseHTTPRequestHandler):
                         "bias_direction": source_rep["bias_direction"]
                     },
                     "fact_check_matches": matches,
+                    "live_news": live_results,
                     "logs": logs
                 }
                 

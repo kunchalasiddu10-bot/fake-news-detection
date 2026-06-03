@@ -28,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const highlightedTextViewer = document.getElementById("highlighted-text-viewer");
     
     const factMatchesList = document.getElementById("fact-matches-list");
+    const liveNewsList = document.getElementById("live-news-list");
     const terminalBody = document.getElementById("terminal-body");
     const consoleActivity = document.getElementById("console-activity");
     const claimsBrowser = document.getElementById("claims-browser");
@@ -226,6 +227,9 @@ document.addEventListener("DOMContentLoaded", () => {
             // Fact Checks
             renderFactMatches(data.fact_check_matches);
 
+            // Live News Results
+            renderLiveNews(data.live_news || []);
+
         } catch (error) {
             writeTerminalLine("Error", `Analysis Pipeline Fault: ${error.message}`, "text-danger");
             alert(`Analysis failed: ${error.message}`);
@@ -325,6 +329,39 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
             
             factMatchesList.appendChild(card);
+        });
+    }
+
+    // Render Live World News Results
+    function renderLiveNews(articles) {
+        liveNewsList.innerHTML = "";
+        if (!articles || articles.length === 0) {
+            liveNewsList.innerHTML = `<div class="text-muted" style="font-size: 0.85rem; padding: 0.5rem 0;">No live news articles found matching this query.</div>`;
+            return;
+        }
+
+        articles.forEach(article => {
+            const item = document.createElement("div");
+            item.className = "live-news-item";
+
+            const dateStr = article.published_at
+                ? new Date(article.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+                : "Recently published";
+
+            item.innerHTML = `
+                <div style="flex: 1">
+                    <a class="live-news-title" href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">
+                        ${escapeHtml(article.title)}
+                    </a>
+                    <div class="live-news-meta">
+                        📅 ${dateStr} &nbsp;|&nbsp;
+                        🔍 Matched via ${escapeHtml(article.search_engine || "Web")}
+                    </div>
+                </div>
+                <span class="live-news-source-chip">${escapeHtml(article.source)}</span>
+            `;
+
+            liveNewsList.appendChild(item);
         });
     }
 
