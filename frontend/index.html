@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeritasAI - Neural Fake News & Credibility Analyzer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-bg-primary"></div>
+    <div class="glow-bg-secondary"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <svg class="logo-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" stroke="url(#paint0_linear)" stroke-width="4" />
+                    <path d="M50 25 L70 45 L50 65 L30 45 Z" stroke="url(#paint1_linear)" stroke-width="3" stroke-linejoin="round" />
+                    <circle cx="50" cy="45" r="5" fill="#00f2fe" />
+                    <path d="M35 68 C42 75, 58 75, 65 68" stroke="#4facfe" stroke-width="3" stroke-linecap="round" />
+                    <defs>
+                        <linearGradient id="paint0_linear" x1="5" y1="5" x2="95" y2="95" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#00f2fe" />
+                            <stop offset="1" stop-color="#4facfe" />
+                        </linearGradient>
+                        <linearGradient id="paint1_linear" x1="30" y1="25" x2="70" y2="65" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#00f2fe" />
+                            <stop offset="1" stop-color="#9b51e0" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="logo-text">
+                    <h1>Veritas<span class="gradient-text">AI</span></h1>
+                    <p class="tagline">Neural Fake News & Credibility Analyzer</p>
+                </div>
+            </div>
+            <div class="server-status">
+                <span class="status-indicator online"></span>
+                <span class="status-label">AI Engine: Online</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="grid-layout">
+            <!-- Left Panel: Input -->
+            <section class="panel input-panel">
+                <h2 class="panel-title">Analyze Article or Claim</h2>
+                <form id="analyze-form">
+                    <div class="form-group">
+                        <label for="article-url">Source URL (Optional)</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">🔗</span>
+                            <input type="text" id="article-url" placeholder="https://example.com/news-story" autocomplete="off">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="article-text">Article Text or Statement</label>
+                        <textarea id="article-text" placeholder="Paste the news text or a specific claim here (at least 10 words for best accuracy)..." required></textarea>
+                    </div>
+
+                    <div class="action-row">
+                        <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+                        <button type="submit" id="submit-btn" class="btn btn-primary">
+                            <span class="btn-text">Compute Verification</span>
+                            <div class="btn-loader hidden"></div>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Right Panel: Results -->
+            <section class="panel results-panel">
+                <h2 class="panel-title">AI Analysis Report</h2>
+                
+                <div id="results-placeholder" class="results-placeholder">
+                    <div class="placeholder-icon">🔮</div>
+                    <h3>Awaiting Analysis</h3>
+                    <p>Enter text or a URL and press "Compute Verification" to run the NLP classifier, lexical highlights, and domain reputation analysis.</p>
+                </div>
+
+                <div id="results-container" class="results-container hidden">
+                    <div class="metrics-grid">
+                        <!-- Score Circle -->
+                        <div class="metric-card score-card">
+                            <span class="metric-label">Credibility Score</span>
+                            <div class="score-gauge">
+                                <svg class="gauge-ring" viewBox="0 0 100 100">
+                                    <defs>
+                                        <linearGradient id="score-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#00f2fe" />
+                                            <stop offset="100%" stop-color="#4facfe" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle class="gauge-ring-bg" cx="50" cy="50" r="40" />
+                                    <circle class="gauge-ring-fill" cx="50" cy="50" r="40" id="gauge-fill-circle" />
+                                </svg>
+                                <div class="score-value" id="credibility-score">--%</div>
+                            </div>
+                            <div class="score-interpretation" id="score-rating">--</div>
+                        </div>
+
+                        <!-- Highlights Badge -->
+                        <div class="metric-card classification-card">
+                            <div class="info-metric">
+                                <span class="metric-label">AI Classification</span>
+                                <div class="badge" id="classification-badge">--</div>
+                            </div>
+                            <div class="info-metric mt-4">
+                                <span class="metric-label">Source Bias</span>
+                                <div class="badge badge-bias" id="bias-badge">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Domain Rating -->
+                    <div class="result-section" id="domain-section">
+                        <h4>Domain Reputation</h4>
+                        <div class="domain-card">
+                            <div class="domain-header">
+                                <span class="domain-name" id="domain-name">example.com</span>
+                                <span class="badge" id="domain-rating-badge">UNKNOWN</span>
+                            </div>
+                            <p class="domain-meta" id="domain-meta">No reputation details available for this source.</p>
+                        </div>
+                    </div>
+
+                    <!-- Highlighted Text -->
+                    <div class="result-section">
+                        <h4>Linguistic Indicators</h4>
+                        <div class="linguistics-meta">
+                            <div class="ling-chip">Clickbait: <span id="clickbait-val">0%</span></div>
+                            <div class="ling-chip">Loaded Language: <span id="loaded-val">0%</span></div>
+                            <div class="ling-chip">Readability: <span id="readability-val">0/100</span></div>
+                        </div>
+                        <div class="highlighted-viewer" id="highlighted-text-viewer">
+                            <!-- Populated dynamically -->
+                        </div>
+                        <div class="legend-row">
+                            <span class="legend-item"><span class="legend-dot bg-clickbait"></span> Clickbait Phrase</span>
+                            <span class="legend-item"><span class="legend-dot bg-loaded"></span> Loaded Language</span>
+                        </div>
+                    </div>
+
+                    <!-- Fact Check Matches -->
+                    <div class="result-section">
+                        <h4>Fact-Check Database Matches</h4>
+                        <div class="fact-matches-list" id="fact-matches-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Diagnostics Log Terminal -->
+        <section class="panel terminal-panel">
+            <div class="terminal-header">
+                <div class="terminal-dots">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                </div>
+                <span class="terminal-title">Active AI Execution Console</span>
+                <span class="terminal-status" id="console-activity">IDLE</span>
+            </div>
+            <div class="terminal-body" id="terminal-body">
+                <div class="terminal-line text-muted">VeritasAI Diagnostic System [Version 1.0.4]</div>
+                <div class="terminal-line text-muted">Ready to accept payloads...</div>
+            </div>
+        </section>
+
+        <!-- Preseeded claims / Fact Check Database Browser -->
+        <section class="panel browser-panel">
+            <h2 class="panel-title">Explore Fact-Checked Database Claims</h2>
+            <p class="panel-desc">Click any claim below to load it into the analyzer workspace automatically:</p>
+            <div class="claims-grid" id="claims-browser">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+        
+        <footer>
+            <p>&copy; 2026 VeritasAI. Built with standard libraries and vanilla Javascript.</p>
+        </footer>
+    </div>
+
+    <!-- Main Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
